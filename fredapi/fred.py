@@ -294,9 +294,13 @@ class Fred:
         root = self.__fetch_data(url)
         if root is None:
             raise ValueError('No vintage date exists for series id: ' + series_id)
-        dates = []
-        for child in root:
-            dates.append(self._parse(child.text))
+        dates = [self._parse(child.text) for child in root]
+        count = int(root.get('count', len(dates)))
+        while len(dates) < count:
+            page = self.__fetch_data(url + '&offset=' + str(len(dates)))
+            if page is None or len(page) == 0:
+                raise ValueError('Incomplete vintage dates for series id: ' + series_id)
+            dates.extend(self._parse(child.text) for child in page)
         return dates
 
     def __do_series_search(self, url):
