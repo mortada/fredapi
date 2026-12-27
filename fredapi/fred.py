@@ -367,13 +367,12 @@ class Fred:
         if limit == 0:
             max_results_needed = num_results_total
         else:
-            max_results_needed = limit
+            max_results_needed = min(limit, num_results_total)
 
-        if max_results_needed > self.max_results_per_request:
-            for i in range(1, max_results_needed // self.max_results_per_request + 1):
-                offset = i * self.max_results_per_request
-                next_data, _ = self.__do_series_search(url + '&offset=' + str(offset))
-                data = pd.concat([data, next_data])
+        page_size = self.max_results_per_request
+        for offset in range(page_size, max_results_needed, page_size):
+            next_data, _ = self.__do_series_search(url + '&offset=' + str(offset))
+            data = pd.concat([data, next_data])
         return data.head(max_results_needed)
 
     def search(self, text, limit=1000, order_by=None, sort_order=None, filter=None):
