@@ -272,6 +272,12 @@ class Fred:
                        'date': date,
                        'value': val}
             i += 1
+        if not data:
+            return pd.DataFrame({
+                'realtime_start': pd.Series(dtype='datetime64[ns]'),
+                'date': pd.Series(dtype='datetime64[ns]'),
+                'value': pd.Series(dtype='float64'),
+            })
         data = pd.DataFrame(data).T
         return data
 

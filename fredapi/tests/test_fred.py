@@ -168,6 +168,18 @@ class TestFred(unittest.TestCase):
         self.assertEqual(len(serie), 4)
 
     @mock.patch('fredapi.fred.urlopen')
+    def test_no_observations_in_release_queries(self, urlopen):
+        urlopen.return_value.read.return_value = '<observations count="0"/>'
+        all_releases = self.fred.get_series_all_releases('SP500')
+        self.assertTrue(all_releases.empty)
+        self.assertEqual(list(all_releases.columns),
+                         ['realtime_start', 'date', 'value'])
+        self.assertTrue(self.fred.get_series_first_release('SP500').empty)
+        self.assertTrue(
+            self.fred.get_series_as_of_date('SP500', '2000-01-01').empty
+        )
+
+    @mock.patch('fredapi.fred.urlopen')
     def test_get_series_info_payem(self, urlopen):
         """Test retrieval of get_series_info for PAYEMS."""
         url = payems_info_call.url
