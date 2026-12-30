@@ -86,12 +86,14 @@ this outputs:
 2014-04-01    17294.7
 dtype: float64
 ```
-### Get latest data known on a given date
+### Get all releases known on a given date
 
 ```python
 fred.get_series_as_of_date('GDP', '6/1/2014')
 ```
-this outputs:
+
+The result includes each release available by the cutoff date. For example,
+the first three rows below show three estimates for the same quarter.
 
 <table border="1" class="dataframe">
   <thead>
@@ -135,6 +137,17 @@ this outputs:
     </tr>
   </tbody>
 </table>
+
+To get a single value per observation date, keep the most recent release
+available at the cutoff:
+
+```python
+releases = fred.get_series_as_of_date('GDP', '6/1/2014')
+latest = (releases.sort_values('realtime_start')
+                  .drop_duplicates('date', keep='last')
+                  .set_index('date')['value']
+                  .sort_index())
+```
 
 ### Get all data release dates
 This returns a `DataFrame` with all the data from ALFRED
