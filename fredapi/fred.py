@@ -200,8 +200,7 @@ class Fred:
 
     def get_series_as_of_date(self, series_id, as_of_date):
         """
-        Get latest data for a Fred series id as known on a particular date. This includes any revision to the data series
-        before or on as_of_date, but ignores any revision on dates after as_of_date.
+        Get all releases of a FRED series available on or before as_of_date.
 
         Parameters
         ----------
@@ -212,8 +211,9 @@ class Fred:
 
         Returns
         -------
-        data : Series
-            a Series where each index is the observation date and the value is the data for the Fred series
+        data : DataFrame
+            Columns are 'date', 'realtime_start' and 'value'. An observation date
+            can appear more than once if the value was revised by as_of_date.
         """
         as_of_date = pd.to_datetime(as_of_date)
         df = self.get_series_all_releases(series_id)
