@@ -228,6 +228,22 @@ class TestFred(unittest.TestCase):
                                  observation_start='invalid-datetime-str')
         self.assertFalse(urlopen.called)
 
+    @mock.patch('fredapi.fred.urlopen')
+    def test_search_encodes_filter(self, urlopen):
+        """Encode filter values in all three series search methods."""
+        urlopen.return_value.read.return_value = search_call.response
+        for search, term, field, value, encoded in [
+                (self.fred.search, 'Real GDP', 'seasonal_adjustment',
+                 'Not Seasonally Adjusted', 'Not+Seasonally+Adjusted'),
+                (self.fred.search_by_release, 175, 'units',
+                 'A+B & C', 'A%2BB+%26+C'),
+                (self.fred.search_by_category, 125, 'frequency',
+                 'Monthly', 'Monthly')]:
+            search(term, limit=3, filter=(field, value))
+            url = urlopen.call_args[0][0]
+            self.assertIn('&filter_variable=' + field + '&', url)
+            self.assertIn('&filter_value=' + encoded + '&', url)
+
     @unittest.skip('Not sure why this crashes in some environments, skipping')
     @mock.patch('fredapi.fred.urlopen')
     def test_search(self, urlopen):

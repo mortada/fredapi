@@ -349,7 +349,8 @@ class Fred:
 
         if filter is not None:
             if len(filter) == 2:
-                url = url + '&filter_variable=%s&filter_value=%s' % (filter[0], filter[1])
+                url += '&' + urlencode([('filter_variable', filter[0]),
+                                        ('filter_value', filter[1])])
             else:
                 raise ValueError('Filter should be a 2 item tuple like (filter_variable, filter_value)')
 
