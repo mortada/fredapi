@@ -67,7 +67,11 @@ class Fred:
         if not proxies:
             http_proxy, https_proxy = os.getenv('HTTP_PROXY'), os.getenv('HTTPS_PROXY')
             if http_proxy or https_proxy:
-                proxies = {'http': http_proxy, 'https': https_proxy}
+                proxies = {}
+                if http_proxy:
+                    proxies['http'] = http_proxy
+                if https_proxy:
+                    proxies['https'] = https_proxy
 
         self.proxies = proxies
 
